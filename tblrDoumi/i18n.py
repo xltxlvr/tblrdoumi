@@ -177,8 +177,8 @@ register("dlg.format.font.manual_placeholder", r"예: \fontspec{Noto Sans KR}", 
 # --------------------------------------------------------------------------
 register("dlg.latex_import.title", "LaTeX 코드 불러오기", "Import LaTeX Code")
 register("dlg.latex_import.placeholder",
-         "latex 코드(tabularx, tblr, longtblr)를 붙여넣으세요 (Ctrl+V)",
-         "Paste LaTeX code (tabularx, tblr, longtblr) here (Ctrl+V)")
+         "latex 코드(tabular, tabularx, tblr, longtblr)를 붙여넣으세요 (Ctrl+V)",
+         "Paste LaTeX code (tabular, tabularx, tblr, longtblr) here (Ctrl+V)")
 register("dlg.latex_import.done", "완료", "Done")
 
 # --------------------------------------------------------------------------
@@ -415,7 +415,7 @@ register("ctx.line_format_menu", "괘선 설정 (Line Format) ▶", "Line Format
 # --------------------------------------------------------------------------
 register("help.title", "도움말", "Help")
 
-register("help.mac_text", f"""tblr Doumi, Release {VERSION} (2026-12-07)
+register("help.mac_text", f"""tblr Doumi, Release {VERSION} (2026-12-08)
         Nova de Hi, 2026. MIT License.
         with Python3 and PySide6(LPPL)
 
@@ -454,7 +454,7 @@ register("help.mac_text", f"""tblr Doumi, Release {VERSION} (2026-12-07)
 
     * F9: 템플릿 선택, 추가
     """,
-f"""tblr Doumi, Release {VERSION} (2026-12-07)
+f"""tblr Doumi, Release {VERSION} (2026-12-08)
         Nova de Hi, 2026. MIT License.
         with Python3 and PySide6(LPPL)
 
@@ -494,7 +494,7 @@ f"""tblr Doumi, Release {VERSION} (2026-12-07)
     * F9: Select/add template
     """)
 
-register("help.win_text", f"""tblr Doumi, Release {VERSION} (2026-08-10)
+register("help.win_text", f"""tblr Doumi, Release {VERSION} (2026-12-08)
         Nova de Hi, 2026. MIT License.
         with Python3 and PySide6(LPPL)
 
@@ -534,7 +534,7 @@ register("help.win_text", f"""tblr Doumi, Release {VERSION} (2026-08-10)
 
     * F9: 템플릿 설정, 추가
     """,
-f"""tblr Doumi, Release {VERSION} (2026-08-10)
+f"""tblr Doumi, Release {VERSION} (2026-12-08)
         Nova de Hi, 2026. MIT License.
         with Python3 and PySide6(LPPL)
 
@@ -580,7 +580,13 @@ f"""tblr Doumi, Release {VERSION} (2026-08-10)
 # --------------------------------------------------------------------------
 register("parse.fail_title", "파싱 실패", "Parse Failed")
 register("parse.warn_title", "파싱 경고", "Parse Warning")
-register("parse.no_valid_env", "유효한 tblr/longtblr/talltblr/tabularx 코드를 찾을 수 없습니다.", "Could not find valid tblr/longtblr/talltblr/tabularx code.")
+register("parse.no_valid_env", "유효한 tblr/longtblr/talltblr/tabularx/tabular 코드를 찾을 수 없습니다.", "Could not find valid tblr/longtblr/talltblr/tabularx/tabular code.")
+register("parse.tabular_colspec_warn",
+         "tabular의 열 설정 괄호 '{ }'를 찾지 못했거나 짝이 맞지 않아 열 설정을 가져오지 못했습니다.\n본문이 깨질 수 있으니 원본 코드를 확인해 주세요.",
+         "Couldn't find the tabular column spec braces '{ }' or they don't match, so the column spec couldn't be imported.\nThe body may break — please check the original code.")
+register("parse.tabular_nested",
+         "tabular 안에 또 다른 tabular가 들어 있는 중첩된 표는 가져올 수 없습니다.\n안쪽 표를 따로 가져오거나, 단순한 표로 바꾼 뒤 다시 시도해 주세요.",
+         "Nested tabulars (a tabular inside another tabular) can't be imported.\nImport the inner table separately, or simplify the table and try again.")
 register("parse.tabularx_colspec_warn",
          "tabularx의 열 설정(colspec) 괄호 '{ }' 짝이 맞지 않거나 형식이 어긋나서 열 설정을 가져오지 못했습니다.\n본문이 깨질 수 있으니 원본 코드의 괄호를 확인해 주세요.",
          "The tabularx column spec (colspec) braces '{ }' don't match or the format is off, so the column spec couldn't be imported.\nThe body may break — please check the braces in the original code.")

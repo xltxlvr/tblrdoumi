@@ -17,7 +17,7 @@ Python을 직접 설치하지 않아도 앱을 사용할 수 있습니다.
   xattr -dr com.apple.quarantine /path/to/downloaded-or-installed-item
   ```
 
-- **릴리스**: 3.10.4 (2026-11-27)
+- **릴리스**: 3.10.6 (2026-12-08)
 - **라이선스**: MIT (이 애플리케이션) — 함께 사용되는 라이브러리(PySide6/LGPL, openpyxl/MIT)는
   각각의 라이선스를 따릅니다.
 - **언어**: 한국어 / 영어, 앱 안에서 전환할 수 있습니다.
@@ -43,8 +43,10 @@ Python을 직접 설치하지 않아도 앱을 사용할 수 있습니다.
   안쪽 추가 설정 `{...}`을 위한 별도의 탭이 있습니다.
 - **Excel 가져오기**: `.xlsx` 파일을 열어 값과 셀 병합 구조를 그대로
   가져옵니다.
-- **LaTeX 코드 가져오기**: 기존의 `tabularx` / `tblr` / `longtblr` /
-  `talltblr` 코드를 붙여넣으면 표, 서식, colspec으로 다시 분석(parsing)합니다.
+- **LaTeX 코드 가져오기**: 기존의 `tabular` / `tabularx` / `tblr` /
+  `longtblr` / `talltblr` 코드를 붙여넣으면 표, 서식, colspec으로 다시 분석(parsing)합니다.
+  `tabular`와 `tabularx`는 완벽한 복원이 아니라 편집을 시작할 바탕을 만드는 것이 목적이므로,
+  괘선은 가져오지 않고 원래의 colspec은 manual colspec 칸에 보존합니다.
 - **내보내기**:
   - 클립보드로 복사 (F4)
   - 표만 담은 `.tex` 파일 저장 (Ctrl+T)

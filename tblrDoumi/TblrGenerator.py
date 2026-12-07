@@ -4085,6 +4085,81 @@ class TblrGenerator(QMainWindow):
             return clean_text.strip(), row_span
 
         # =========================================================
+        # [1-b] tabular 전용 도우미
+        # 목적은 tabular의 "완전한 복원"이 아니라 "tblrdoumi에서 편집 가능하게" 만드는 것이므로,
+        # @{}, !{}, <{} 같은 열 장식은 버리고 괘선/색/정렬만 옮깁니다.
+        # (utilites/tabular2tblr.py 의 변환 로직을 바탕으로 함)
+        # =========================================================
+        def convert_tabular_colspec(colspec):
+            """tabular(array) 열 형식을 tabularray colspec으로 변환 (세로선·@{} 등은 제거)"""
+            font_cmds = [
+                r'\\tiny', r'\\scriptsize', r'\\footnotesize', r'\\small', r'\\normalsize',
+                r'\\large', r'\\Large', r'\\LARGE', r'\\huge', r'\\Huge',
+                r'\\rmfamily', r'\\sffamily', r'\\ttfamily',
+                r'\\bfseries', r'\\mdseries',
+                r'\\itshape', r'\\slshape', r'\\scshape', r'\\upshape'
+            ]
+            font_pattern = r'(' + '|'.join(font_cmds) + r')(?![a-zA-Z])'
+
+            def extract_fonts(prefix_cmds):
+                fonts_found = re.findall(font_pattern, prefix_cmds)
+                return f"font={''.join(fonts_found)}" if fonts_found else None
+
+            def halign_of(prefix_cmds):
+                if r'\centering' in prefix_cmds: return 'c'
+                if r'\raggedright' in prefix_cmds: return 'l'
+                if r'\raggedleft' in prefix_cmds: return 'r'
+                return None
+
+            def column_color(prefix_cmds):
+                m = re.search(r'\\columncolor(?:\[.*?\])?\{([^}]+)\}', prefix_cmds)
+                return f"bg={m.group(1)}" if m else None
+
+            def replacer_pmb(match):
+                prefix_cmds = match.group(1) or ""
+                col_type = match.group(2)
+                opts = [match.group(3).strip()]
+                if halign_of(prefix_cmds): opts.append(halign_of(prefix_cmds))
+                if col_type in ('m', 'b'): opts.append(col_type)
+                if column_color(prefix_cmds): opts.append(column_color(prefix_cmds))
+                if extract_fonts(prefix_cmds): opts.append(extract_fonts(prefix_cmds))
+                return f"Q[{','.join(opts)}]"
+
+            def replacer_clr(match):
+                prefix_cmds = match.group(1)
+                col_type = match.group(2)
+                opts = [halign_of(prefix_cmds) or col_type]
+                if column_color(prefix_cmds): opts.append(column_color(prefix_cmds))
+                if extract_fonts(prefix_cmds): opts.append(extract_fonts(prefix_cmds))
+                if opts != [col_type]:
+                    return f"Q[{','.join(opts)}]"
+                return col_type
+
+            colspec = re.sub(r'(?:>\{([^}]*)\}\s*)?([pmb])\{([^}]+)\}', replacer_pmb, colspec)
+            colspec = re.sub(r'>\{([^}]*)\}\s*([clr])', replacer_clr, colspec)
+            colspec = re.sub(r'[@!<]\{[^}]*\}', '', colspec)
+            colspec = colspec.replace('|', '')
+            return re.sub(r'\s+', ' ', colspec).strip()
+
+        def remove_tabular_extras(body):
+            """괘선은 가져오지 않으므로(tabularx와 동일) booktabs의 \\cmidrule, \\addlinespace도 제거"""
+            body = re.sub(r'\\cmidrule(?:\s*\[[^\]]*\])?(?:\s*\([^)]*\))?\s*\{[^}]+\}\s*', '', body)
+            body = re.sub(r'\\addlinespace(?:\s*\[[^\]]*\])?\s*', '', body)
+            return body
+
+        def tabular_color_value(model, name):
+            """\\cellcolor[model]{name} 의 색을 tabularray의 bg= 값으로 변환 (불가능하면 None)"""
+            name = name.strip()
+            if not model:
+                return name
+            if model.strip() == 'gray':   # 0=검정, 1=흰색
+                try:
+                    return f"black!{round((1 - float(name)) * 100)}"
+                except ValueError:
+                    return None
+            return None   # rgb/HTML 등 다른 색 모델은 변환하지 않음
+
+        # =========================================================
         # [2] 초기 설정 및 환경 파싱
         # =========================================================
         latex_text = remove_comments(latex_text)
@@ -4093,7 +4168,7 @@ class TblrGenerator(QMainWindow):
         self.spin_cols.blockSignals(True)
         self.radio_natural.setChecked(True)
 
-        match = re.search(r"\\begin\{(tblr|longtblr|talltblr|tabularx)\}", latex_text)
+        match = re.search(r"\\begin\{(tblr|longtblr|talltblr|tabularx|tabular)\}", latex_text)
         if not match:
             QMessageBox.warning(self, tr("parse.fail_title"), tr("parse.no_valid_env"))
             self.spin_rows.blockSignals(False)
@@ -4111,9 +4186,39 @@ class TblrGenerator(QMainWindow):
         outer_options_str = ""
         colspec_extracted = ""
         body_str = ""
-      
+
+        # tabular 가져오기에서 본문을 파싱하며 모으는 서식들
+        tabular_row_fmt = []     # \rowcolor → row{n} = {...}
+        tabular_cell_fmt = {}    # \cellcolor → {(행, 열): [옵션, ...]}
+
+        # tabular 환경 처리 (단순한 tabular)
+        if env_type == "tabular":
+            # \begin{tabular}[t]{...} 의 위치 옵션 건너뛰기
+            if text_after_begin.startswith('['):
+                pos_end = text_after_begin.find(']')
+                if pos_end != -1:
+                    text_after_begin = text_after_begin[pos_end+1:].strip()
+
+            raw_colspec, text_after_begin = get_brace_content(text_after_begin)
+            if not raw_colspec:
+                QMessageBox.warning(self, tr("parse.warn_title"), tr("parse.tabular_colspec_warn"))
+            colspec_extracted = convert_tabular_colspec(raw_colspec)
+
+            idx_end = text_after_begin.find(r"\end{tabular}")
+            if idx_end == -1:
+                QMessageBox.warning(self, tr("parse.fail_title"), tr("parse.end_env_not_found", env_type=env_type))
+                self.spin_rows.blockSignals(False); self.spin_cols.blockSignals(False); return
+            body_str = text_after_begin[:idx_end].strip()
+
+            # 중첩된 tabular는 \end{tabular}를 잘못 짝지으므로 가져오지 않음
+            if re.search(r"\\begin\{tabular", body_str):
+                QMessageBox.warning(self, tr("parse.fail_title"), tr("parse.tabular_nested"))
+                self.spin_rows.blockSignals(False); self.spin_cols.blockSignals(False); return
+
+            body_str = remove_tabular_extras(body_str)
+
         # tabularx 환경 처리
-        if env_type == "tabularx":
+        elif env_type == "tabularx":
             width_str, text_after_begin = get_brace_content(text_after_begin)
             
             # [추가된 방어 로직 1] 너비와 colspec 사이에 [c], [t] 같은 위치 옵션이 있으면 건너뛰기
@@ -4213,7 +4318,7 @@ class TblrGenerator(QMainWindow):
         # =========================================================
         # [3] 파싱된 옵션을 UI에 반영
         # =========================================================
-        self.env_combobox.setCurrentText(env_type if env_type != "tabularx" else "tblr")
+        self.env_combobox.setCurrentText("tblr" if env_type in ("tabularx", "tabular") else env_type)
 
         if outer_options_str:
             parsed_outer = split_options(outer_options_str)
@@ -4258,11 +4363,32 @@ class TblrGenerator(QMainWindow):
         brace_depth = 0
         i = 0
 
+        def extract_tabular_cell_formats(raw_text, r_no, c_no):
+            """\\rowcolor, \\cellcolor를 Row/Cell 서식 목록에 옮기고 본문에서는 제거"""
+            m = re.search(r'\\rowcolor(?:\[([^\]]*)\])?\{([^}]*)\}', raw_text)
+            if m:
+                color = tabular_color_value(m.group(1), m.group(2))
+                if color:
+                    tabular_row_fmt.append(f"row{{{r_no}}} = {{bg={color}}}")
+                raw_text = (raw_text[:m.start()] + raw_text[m.end():]).strip()
+
+            m = re.search(r'\\cellcolor(?:\[([^\]]*)\])?\{([^}]*)\}', raw_text)
+            if m:
+                color = tabular_color_value(m.group(1), m.group(2))
+                if color:
+                    tabular_cell_fmt.setdefault((r_no, c_no), []).append(f"bg={color}")
+                raw_text = (raw_text[:m.start()] + raw_text[m.end():]).strip()
+
+            return raw_text
+
         def append_cell_to_row(cell_chars):
             raw_text = "".join(cell_chars).strip()
             if not raw_text:
                 current_row.append({"text": "", "span": 1})
                 return
+
+            if env_type == "tabular":
+                raw_text = extract_tabular_cell_formats(raw_text, len(table_data) + 1, len(current_row) + 1)
             
             # \multicolumn 추출 및 텍스트 정리
             clean_text, col_span = parse_multicolumn(raw_text)
@@ -4291,6 +4417,11 @@ class TblrGenerator(QMainWindow):
                     current_row = []
                     current_cell = []
                     i += 2
+                    # (tabular) \\[2pt], \\* 같은 줄 간격/쪽 나눔 인자는 건너뜀
+                    if env_type == "tabular":
+                        m_sp = re.match(r'\*?(?:\s*\[[^\]]*\])?', body_str[i:])
+                        if m_sp:
+                            i += m_sp.end()
                     continue
                 else:
                     current_cell.append('\\\\')
@@ -4359,9 +4490,17 @@ class TblrGenerator(QMainWindow):
 
         self.spin_rows.blockSignals(False)
         self.spin_cols.blockSignals(False)
-        
-        # 마지막으로 LaTeX 코드 재생성
-        self.generate_latex_with_colspec("")
+
+        if env_type == "tabular":
+            self.input_row_format.setPlainText("\n".join(tabular_row_fmt))
+            self.input_cell_format.setPlainText("\n".join(
+                f"cell{{{r}}}{{{c}}} = {{{', '.join(opts)}}}"
+                for (r, c), opts in sorted(tabular_cell_fmt.items())
+            ))
+            self.generate_latex()
+        else:
+            # 마지막으로 LaTeX 코드 재생성
+            self.generate_latex_with_colspec("")
 
 
     # ==========================================================

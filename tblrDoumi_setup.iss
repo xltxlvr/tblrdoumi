@@ -1,11 +1,11 @@
 [Setup]
 AppId={{c7838ad8-3f48-412e-b5c8-46b708482793}
 AppName=tblr Doumi
-AppVersion=3.9.10.1
+AppVersion=3.10.1
 DefaultDirName={localappdata}\Programs\tblrDoumi
 DefaultGroupName=nvLatexApps
 OutputDir=output
-OutputBaseFilename=tblrDoumiSetupR3-9
+OutputBaseFilename=tblrDoumiSetupR3-10
 
 [Registry]
 Root: HKCR; Subkey: ".tblr"; ValueType: string; ValueName: ""; ValueData: "tblrfile"; Flags: uninsdeletevalue

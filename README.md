@@ -17,7 +17,7 @@ without setting up Python yourself:
   xattr -dr com.apple.quarantine /path/to/downloaded-or-installed-item
   ```
 
-- **Release**: 3.10.4 (2026-11-27)
+- **Release**: 3.10.6 (2026-12-08)
 - **License**: MIT (this application) — bundled libraries (PySide6/LGPL, openpyxl/MIT)
   are covered by their own licenses.
 - **Languages**: Korean / English, switchable from within the app.
@@ -44,8 +44,11 @@ without setting up Python yourself:
   and inner extra settings `{...}` used by `longtblr` and `talltblr`.
 - **Excel import**: open an `.xlsx` file and bring in both values and merged
   cell layout as-is.
-- **LaTeX code import**: paste existing `tabularx` / `tblr` / `longtblr` /
-  `talltblr` code and it's parsed back into the table, formatting, and colspec.
+- **LaTeX code import**: paste existing `tabular` / `tabularx` / `tblr` /
+  `longtblr` / `talltblr` code and it's parsed back into the table, formatting,
+  and colspec. For `tabular` and `tabularx` the goal is an editable starting
+  point rather than a perfect round trip: rules are dropped, and the original
+  colspec is kept in the manual colspec box.
 - **Export**:
   - Copy to clipboard (F4)
   - Save a `.tex` file containing just the table (Ctrl+T)
