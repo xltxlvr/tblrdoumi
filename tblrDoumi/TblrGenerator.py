@@ -3063,6 +3063,7 @@ class TblrGenerator(QMainWindow):
         # 여기서 값이 세팅될 때 natural 상태이므로 경고가 발생하지 않음
         self.spin_rows.setValue(rows)
         self.spin_cols.setValue(cols)
+        self.table.clearSpans()  # 이전 표의 병합 정보가 남지 않도록 초기화
         self.resize_table(rows, cols)
 
         # ---------------------------------------------------------
@@ -3610,6 +3611,8 @@ class TblrGenerator(QMainWindow):
     def clear_all_settings_to_default(self, r=2, c=3):
         """테이블 크기를 r x c로 바꾸고 모든 괘선 및 서식 설정을 기본값으로 클리어"""
         self.table.blockSignals(True)
+        # table.clear()는 셀 내용만 지우고 병합(span) 정보는 남기므로 따로 초기화해야 함
+        self.table.clearSpans()
         self.table.clear()
         self.table.setRowCount(r)
         self.table.setColumnCount(c)
@@ -3618,7 +3621,20 @@ class TblrGenerator(QMainWindow):
         for row in range(r):
             for col in range(c):
                 self.table.setItem(row, col, QTableWidgetItem(""))
+        self.table.clearSelection()
         self.table.blockSignals(False)
+
+        # 이전 작업의 열 너비, 하단 옵션, 검색/되돌리기 기록도 초기화
+        self.reset_column_widths()
+        self.bottomrule_checkbox.blockSignals(True)
+        self.bottomrule_checkbox.setChecked(False)
+        self.bottomrule_checkbox.blockSignals(False)
+        self.extra_cmd_input.blockSignals(True)
+        self.extra_cmd_input.clear()
+        self.extra_cmd_input.blockSignals(False)
+        self.search_results = []
+        self.search_index = 0
+        self._replace_undo_stack = None
         
         # 에디터 및 설정창 초기화
         self.input_lines.setPlainText("")
