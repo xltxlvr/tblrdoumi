@@ -45,9 +45,9 @@
 \calccentering{\unitlength}
 \begin{adjustwidth}{\unitlength}{-\unitlength}
 \begin{center}
-\inlinegraphics[scale=5]{tblricon}
-\huge \tblrdoumi{} 3.9 사용 설명서\\
-\large Nova de Hi\quad 2026/04/02
+\inlinegraphics[scale=5]{images/tblricon}
+\huge \tblrdoumi{} 3.10 사용 설명서\\
+\large Nova de Hi\quad 2026/12/08
 \end{center}
 
 \vspace{-\baselineskip}
@@ -83,6 +83,16 @@
 \tblrdoumi 는 \env{tblr} 환경의 표를 생성하게 하는 GUI 유틸리티이고, 표를 바라보는
 ``새 관점''에 입각해 있다.
 
+\chapter{설치}
+
+설치 프로그램은 저장소의 README에 안내된 링크에서 내려받는다. Windows용과 macOS용이 따로 있으며 설치 프로그램을 쓰면 Python을 따로 설치하지 않아도 실행할 수 있다. 소스에서 직접 실행하려면 Python 3.9 이상과 \verb|pip install PySide6 openpyxl|이 필요하다.
+
+\begin{Chamgo}
+macOS용은 코드 서명이 되어 있지 않다. 그래서 내려받은 파일이나 설치한 앱이 Gatekeeper 때문에 열리지 않을 수 있는데, 이때는 터미널에서 \verb|xattr -dr com.apple.quarantine /path/to/item|으로 quarantine 속성을 제거한 뒤 다시 실행한다. (\verb|/path/to/item| 자리에는 내려받은 파일이나 설치된 앱의 경로를 넣는다.)
+\end{Chamgo}
+
+TeX 배포판은 PDF 미리보기를 쓸 때에만 필요하다. 표를 편집하고 \LaTeX\ 코드를 만들거나 내보내는 데는 필요하지 않다.
+
 \chapter{최초 실행 상태}
 
 \begin{center}
@@ -95,14 +105,11 @@
 \item colspec 문자열이 \texttt{X[c,m]}의 3번 반복으로 되어 있는 것은 최초 선택되어 있는 colspec mode가 \opt{linewidth}이기 때문이다.
 \end{itemize}
 \item 최상단 오른쪽에는 버튼이 세 개 있다. 초록색은 ``Excel 파일 불러오기'', 파란색은 ``메뉴 열기'', 그리고 [설정 패널]을 열거나 닫는 토글 버튼.
-\item \textcolor{green5}{테이블 영역}에는 2$\times$3 테이블이 예시되어 있다.
-\begin{itemize}
-\item 1번 행에 마크가 붙어 있는 이유는 최초 예시에 \texttt{row\{odd\}=\{bg=gray!10\}}이라는 행 설정이 되어 있기 때문이다. 그러므로 만약 3번 행을 이 상태에서 만든다면 3, 5번등 홀수행에 이 마크가 모두 붙을 것이다.
-\end{itemize}
-\item 괘선이 두드러지게 그어져 있는데 이것은 예시의 Lines 설정 때문이다. 괘선을 다루는 장에서 상세히 설명한다.
+\item \textcolor{green5}{테이블 영역}에는 비어 있는 2$\times$3 테이블이 놓여 있다.
+\item 처음에는 괘선도, 행\.열\.셀 설정도 없다. 아래에 나오는 설정 편집기들이 모두 비어 있기 때문이다. 괘선은 괘선을 다루는 장에서 상세히 설명한다.
 \item \textcolor{green5}{설정 패널}의 [테이블 환경]은 \opt{tblr}, \opt{longtblr}, \opt{talltblr} 중에 고르는 콤보박스로 되어 있다.
 \item {} [기본 설정] 탭과 [long/tall 설정] 탭이 있는데 [long/tall 설정] 탭은 비활성화되어 있다. 이것은 위의 [테이블 환경]을 \opt{longtblr}이나 \opt{talltblr}로 하면 열 수 있는 상태가 된다.
-\item {} [Tab Size]는 스핀박스를 이용하여 행과 열의 수를 조절할 수 있고 [적용] 버튼이 달려 있다.
+\item {} [Table Size]는 스핀박스를 이용하여 행과 열의 수를 조절할 수 있고 [적용] 버튼이 달려 있다.
 \item {} [Colspec Mode] 다음에 3개의 라디오 버튼이 있는데 최초에는 \opt{linewidth}가 선택되어 있을 것이다.
 \item 그 오른쪽에 있는 [colspec 편집] 버튼은 \opt{manual} 모드와 깊은 관계가 있다.
 \item 아래 [manual colspec] 라인에디터에는 아무 내용도 없으며 이것은 [colspec 편집]에서 다루는 ``manual colspec''의 내용 확인 창이다. 즉 이 영역을 직접 편집할 수 없고 [colspec 편집] 버튼을 통해서 한다.
@@ -113,7 +120,7 @@
 이 가운데 크기가 고정되어 있는 것은 \textcolor{green5}{설정 패널}이다. 이것을 가리고 창의 가장자리를 이동하여 창 크기를 줄이거나 경계선 부근을 끌어서 각 영역이 차지하는 부분을 조절할 수 있다.
 
 \begin{Chamgo}
-최초 실행은 그 자체가 하나의 작은 예제가 되게 되어 있으나 새로운 표 작성을 시작할 때는 이 미리 주어진 설정이 방해가 될 수 있다. 초기 괘선\.행\.열\.셀 설정을 깨끗이 지우고 작업을 시작하는 것이 좋으며 이를 위해서 (하나씩 찾아서 지워도 되지만) \hcrkey{F9} 단축키를 이용하라. 이 단축키는 포커스가 테이블 영역에 있을 때 동작한다. 즉 최초 실행 상태에서 \hcrkey{ESC}, \hcrkey{F9}를 차례로 누르면 된다.
+최초 실행 상태는 아무 설정도 없는 빈 표이므로 그대로 작업을 시작하면 된다. 작업을 하다가 새로운 표를 시작하고 싶을 때는 \hcrkeys[+]{Ctrl,N}(\uline{N}ew)을 누른다. 그러면 2$\times$3의 빈 표로 돌아가고 괘선\.행\.열\.셀 설정도 모두 지워진다. (\hcrkey{F9}는 템플릿 관리자를 여는 단축키이다. 기타 장의 ``템플릿 관리자'' 참조.)
 \end{Chamgo}
 
 시스템 테마가 dark일 때는 어두운 색상을 반영한다. 그러나 프로그램 자체에 테마 기능을 가지고 있지는 않다.
@@ -170,7 +177,7 @@ $\alpha$ & $\beta$ & $\gamma$ \\
 \end{center}
 
 \begin{enumerate}[설명 1]\oblivoirlist
-\item 처음 실행한 상태는 \guielem{설정 패널}이 열려 있는 상태이다. 상단의 검은색 버튼을 눌러서 열거나 닫을 수 있다.
+\item 처음 실행한 상태는 \guielem{설정 패널}이 열려 있는 상태이다. 상단의 검은색 버튼을 눌러서 열거나 닫을 수 있다. 위의 스크린샷은 \guielem{설정 패널}을 닫은 상태이다.
 \item 화면의 오른쪽 하단에 현재 포커스가 있는 셀의 위치가 표시된다. 맨처음 실행하면 \texttt{(0,0)}이라고 나오는데 이것은 아직 \guielem{테이블 영역}에 진입하지 않았다는 뜻이다. 셀을 클릭하거나 \hcrkey{ESC}를 누르면 셀을 선택하는 상태가 된다.
 \item 셀에 문자를 입력하기 시작하면 셀 편집 상태가 된다. 셀/열/행에 대하여 일정한 편집적 조작을 가하기 위해서는 셀 선택 상태이어야 하고 셀 편집 상태에서 빠져나와야 한다. 텍스트 입력 후 \hcrkey{Enter}나 TAB(\hcrkey{Tab})을 누르면 셀 편집 내용이 확정되어 셀 선택 상태가 된다. 셀 편집 상태에서 \hcrkey{ESC}는 입력 내용을 취소하는 것이 되므로 주의.
 \item 셀에 입력해야 할 문자열이 길고 복잡한 때는 좌측 하단의 \guielem{셀 편집 영역}을 이용하여 입력할 수 있다. 이 영역에는 ``선택된'' 셀의 내용이 표시되는데, 셀 편집 상태에서는 아직 그 내용이 확정되지 않았기 때문에 나타나지 않는다. 반면 \guielem{셀 편집 영역}에 입력하는 문자열은 테이블 영역의 셀에 즉시 나타난다.
@@ -196,7 +203,7 @@ $\alpha$ & $\beta$ & $\gamma$ \\
 \item 열(columns) 전체를 선택하여 header의 열 가장자리를 끌면 선택한 전체 열이 같은 폭으로 늘어난다. (하나의 열에 대해서도 열의 폭을 늘리거나 줄일 수 있다.)
 \item \textcolor{blue4}{셀 에디터 영역}은 긴 텍스트를 입력할 때 쓸 수 있고 현재 테이블에서 일부 가려진 셀 텍스트를 확인하기 위해서도 쓸 수 있다.
 \item 셀 선택 상태에서 행\.열\.셀을 선택한 후에 복사하여 Excel이나 구글 스프레드시트에 붙여넣을 수 있다.
-\item 최초 실행 상태에서 텍스트를 입력하고 확정하면 텍스트가 셀의 가운데로 온다. 그 이유는 colspec mode가 \textcolor{blue4}{\ttfamily linewidth}이기 때문이다. 모두 왼쪽으로 오도록 입력하고 싶다면 (셀 선택 상태에서) \hcrkey{F9}를 누르거나, 또는 \textcolor{blue4}{\ttfamily natural}로 모드를 바꾸면 되는데 상세한 사항은 Colspec 관련 절에서 설명한다. 표 본체 입력시에는 텍스트의 정렬 상태에는 신경쓰지 않는 것이 좋다.
+\item 최초 실행 상태에서 텍스트를 입력하고 확정하면 텍스트가 셀의 가운데로 온다. 그 이유는 colspec mode가 \textcolor{blue4}{\ttfamily linewidth}이기 때문이다. 모두 왼쪽으로 오도록 입력하고 싶다면 \textcolor{blue4}{\ttfamily natural}로 모드를 바꾸면 되는데 상세한 사항은 Colspec 관련 절에서 설명한다. 표 본체 입력시에는 텍스트의 정렬 상태에는 신경쓰지 않는 것이 좋다.
 \end{itemize}
 \end{Chamgo}
 
@@ -208,7 +215,9 @@ $\alpha$ & $\beta$ & $\gamma$ \\
 
 만약 포커스가 \guielem{테이블 영역}에 있다면 \hcrkeys[+]{Ctrl, F}로 찾기를 실행할 수 있다. 주어지는 텍스트가 포함된 모든 셀을 차례로 찾는데, \hcrkey{F3}으로 다음 위치, \hcrkeys[+]{Shift,F3}으로 이전 위치로 갈 수 있다.
 
-바꾸기는 ``일괄 치환'' 기능만 있는데 \hcrkeys[+]{Ctrl, H} 단축키로 동작한다. (맥에서는 Cmd+H 단축키가 시스템에 예약되어 있으므로 우클릭 메뉴에서 ``모두 바꾸기''를 선택하는 것이 좋다.)
+바꾸기는 ``일괄 치환'' 기능만 있는데 \hcrkeys[+]{Ctrl, H} 단축키로 동작한다. (맥에서는 Cmd+H 단축키가 시스템에 예약되어 있으므로 우클릭 메뉴에서 ``모두 바꾸기''를 선택하는 것이 좋다.) 대화창에서 ``대소문자 구분''과 ``정규표현식 사용'' 옵션을 고를 수 있으며, 정규표현식을 쓸 때는 바꿀 내용에서 \verb|\1|과 같은 캡처 그룹을 사용할 수 있다.
+
+잘못 치환했다면 \hcrkeys[+]{Ctrl, Z}(맥에서는 Cmd+Z)로 직전의 일괄 치환을 되돌릴 수 있다. 되돌리기는 표 안의 일괄 치환에만 적용되고 한 번만 가능하다. 치환한 뒤에 다시 고친 셀은 건드리지 않으며, 그런 셀이 있었다면 몇 개를 되돌렸는지 알려준다.
 
 \begin{Chamgo}
 텍스트를 포함한 셀로 찾아가기와 테이블 내의 텍스트 치환 동작은 포커스가 \guielem{테이블 영역}에 있을 때만 유효하다. 다른 편집 영역에 포커스가 가 있으면 이 단축키는 그 포커스 내부의 편집 기능으로 동작한다.
@@ -250,7 +259,7 @@ $\alpha$ & $\beta$ & $\gamma$ \\
 
 \tblrdoumi 를 실행한 후에 다음 조치를 먼저 취한다.
 \begin{itemize}
-\item \hcrkey{ESC}를 눌러서 \guielem{테이블 영역}으로 들어간 후에 \hcrkey{F9}를 누르면 괘선과 행\.열\.셀 설정이 싹 비워진다. (\hcrkey{F9}는 포커스가 테이블 영역에 있어야 효과가 있다.)
+\item \hcrkeys[+]{Ctrl,N}을 눌러 새 작업을 시작하면 괘선과 행\.열\.셀 설정이 싹 비워진다. (처음 실행한 직후라면 이미 그런 상태이다.)
 \item {} [기본 설정] 탭의 Table Size: 부분에서 \uline{행과 열을 복사해올 행과 열의 수에 맞추어 두어야} 한다. 이를테면 6행 3열을 만들고 보라색 \fbox{적용} 버튼을 누른다.
 \end{itemize}
 
@@ -373,10 +382,10 @@ $\alpha$ & $\beta$ & $\gamma$ \\
 
 \subsection{설정 패널의 편집 영역}
 
-\guielem{설정 패널}이라고 부르는 영역은 가리거나 불러낼 수 있다. 화면 오른쪽 상단의 검은색 버튼을 이용하거나 \hcrkeys[+]{Ctrl,=}) 토글 단축키를 이용한다.
+\guielem{설정 패널}이라고 부르는 영역은 가리거나 불러낼 수 있다. 화면 오른쪽 상단의 검은색 버튼을 이용하거나 \hcrkeys[+]{Ctrl,=} 토글 단축키를 이용한다.
 
 이 부분에 상단의 몇몇 설정을 제외하고 네 개의 \guielem{설정 편집 영역}이 있다. \texttt{Lines}, \texttt{Row/Col Format}, \texttt{Cell Format}, \texttt{Generic}이 각각 있는데, 차지하는 공간이 좁아서 몇 줄 보이지 않을 것이다.
-이 네 개의 작은 편집기는 떼어내거나 떠다니게 하거나 겹쳐서 탭 배열로 만들 수 있다. 만약 내용이 많아서 한눈에 보이지 않으면 떼어낸 다음 창을 키워서 불 수 있다. 다음 그림은 네 개의 편집 영역을 탭으로 겹쳐쌓은 경우이다.
+이 네 개의 작은 편집기는 떼어내거나 떠다니게 하거나 겹쳐서 탭 배열로 만들 수 있다. 만약 내용이 많아서 한눈에 보이지 않으면 떼어낸 다음 창을 키워서 볼 수 있다. 다음 그림은 네 개의 편집 영역을 탭으로 겹쳐쌓은 경우이다.
 
 \begin{center}
 \includegraphics[scale=.35]{screenshot005}
@@ -393,7 +402,7 @@ $\alpha$ & $\beta$ & $\gamma$ \\
 
 셀 선택 후에 우클릭하면 ``셀 설정''과 별개로 ``셀 고급 설정''이라는 항목이 있다. 이 항목은 \hcrkeys[+]{Shift,F5}로 호출할 수 있는데, 하는 일은 다음과 같다.
 \begin{itemize} \oblivoirlist
-\item 이미 설정이 부여된(별표가 붙은) 셀에서 호출하면 해당 설정문으로 포커스가 이동하여 수정할 수 있게 한다.
+\item 이미 설정이 부여된(파란 표지가 붙은) 셀에서 호출하면 해당 설정문으로 포커스가 이동하여 수정할 수 있게 한다.
 \item 설정이 부여되지 않은 셀에서 호출하면 해당 셀의 좌표를 이용하여 Cell Format 편집 영역에 새로운 문장을 만들고 편집할 수 있게 한다.
 \end{itemize}
 그러므로 아까 \hcrkey{F5}로 만든 셀 설정 선언문이 있다면 같은 셀에서 셀 고급 설정을 눌러서 해당 설정문으로 간 다음, 추가할 내용을 적어넣으면 되는 것이다.
@@ -481,7 +490,7 @@ colspec을 보여준다. 이것은 그대로 하단 아래의 \guielem{LaTeX 미
 
 \opt{manual} 모드에서 중요한 것은 ``현재 \texttt{manual colspec}''으로 지정된
 문자열이 존재하는가이다. 이 문자열은 라디오버튼 바로 아래의 manual colspec:으로 되어 있는
-부분에 적혀 있는데 여기어 어떤 값이 있든 상관없이 \opt{natural}, \opt{linewidth}에서는
+부분에 적혀 있는데 여기에 어떤 값이 있든 상관없이 \opt{natural}, \opt{linewidth}에서는
 나름의 규칙으로 열 수만큼 colspec을 자체 생성한다. 이곳은 비어 있을 수도 있고 (이전 어떤 작업의 결과) 비어 있지 않을 수도 있다.
 
 \begin{itemize} \oblivoirlist
@@ -489,9 +498,9 @@ colspec을 보여준다. 이것은 그대로 하단 아래의 \guielem{LaTeX 미
 \item 만약 manual colspec에 있던 문자열을 실제 colspec으로 가져올 때 열의 수가 맞지 않거나 이해할 수 없는 지정자가 들어 있으면 경고를 보인다. ``이후로 무시하라''고 지정할 수도 있다.
 \end{itemize}
 
-만약 \opt{manual} 모드에 놓여 있다면 오른쪽의 [colspec 편집] 버튼을 눌러서 현재 colspec 문자열을 수정하거나 편집할 수 있다. 앱의 불일치 체크에서 유효한 것으로 간주하는 열 지정자는 \opt{r}, \opt{c}, \opt{l}, \opt{X}, \opt{Q}이다. \opt{X}는 대괄호로 인자를 더 취할 수 있는데 이것이 쓰이면 width 설정이 있는지만 검사한다. \opt{Q}는 대괄호 인자를 취할 수 있는데 이 안에 오는 내용에 대해서는 에러 체크를 하지 않는다.
+만약 \opt{manual} 모드에 놓여 있다면 오른쪽의 [colspec 편집] 버튼을 눌러서 현재 colspec 문자열을 수정하거나 편집할 수 있다. 앱의 불일치 체크에서 유효한 것으로 간주하는 열 지정자는 \opt{r}, \opt{c}, \opt{l}, \opt{X}, \opt{Q}, \opt{S}와 폭을 지정하는 \verb|p{}|, \verb|m{}|, \verb|b{}|이다. \opt{X}는 대괄호로 인자를 더 취할 수 있는데 이것이 쓰이면 width 설정이 있는지만 검사한다. \opt{Q}는 대괄호 인자를 취할 수 있는데 이 안에 오는 내용에 대해서는 에러 체크를 하지 않는다.
 
-\pkg{tabularray}에서 제공하는 기타 열형식(예: \verb|S|)은 유효하지 않다고 경고할 것이지만 무시하게 하고 자기 책임으로 진행하면 된다. 새로운 칼럼 타입을 정의한 경우에도 그러하다. 
+이 밖의 열형식은 유효하지 않다고 경고할 것이지만 무시하게 하고 자기 책임으로 진행하면 된다. 새로운 칼럼 타입을 정의한 경우에도 그러하다. 
 그리고 이른바 ``별표 반복문''은 반복 횟수를 계산하여 열 개수와 비교하므로 \opt{manual} 모드에서는 그대로 쓸 수 있다.
 
 \paragraph{F10 단축키}
@@ -550,9 +559,9 @@ X[c,m] X[c,m] X[c,m] X[c,m] X[c,m] X[c,m]
 
 \chapter{괘선}
 
-\section{초기 상태의 괘선 코드}
+\section{괘선 코드 읽기}
 
-맨처음 앱을 실행하면 \guielem{Lines} 에디터에 다음과 같은 내용이 들어가 있다.
+\guielem{Lines} 에디터에 다음과 같은 내용이 들어 있다고 하자. (처음 실행했을 때의 \guielem{Lines} 에디터는 비어 있다. 아래는 괘선 설정을 설명하기 위한 예이다.)
 \begin{verbatim}
    hline{1,Z} = {0.8pt, solid}
    hline{2} = {solid}
@@ -562,7 +571,7 @@ X[c,m] X[c,m] X[c,m] X[c,m] X[c,m] X[c,m]
 세로 괘선은 처음과 마지막을 제외한 모든 선을 기본 굵기로 그리라는 것이다.
 이 형식은 \guielem{테이블 영역}에 시각적으로 나타난다.
 
-이 샘플은 \tblrdoumi\ 앱의 기능 소개. 괘선 설정 영역을 어떻게 이용할 수 있는지 보이기 위한 것이다. 그러므로 자신의 표를 작성할 때는 일단 지우고 시작하는 것이 좋다. 앞서 \hcrkey{F9} 단축키를 소개했지만 이 에디터 영역에 커서를 두고 \hcrkeys[+]{Ctrl, A}, \hcrkey{Del}를 차례로 누르면 다 지워지겠지.
+이 예는 괘선 설정 영역을 어떻게 이용할 수 있는지 보이기 위한 것이다. 이미 들어 있는 괘선 설정을 지우려면 이 에디터 영역에 커서를 두고 \hcrkeys[+]{Ctrl, A}, \hcrkey{Del}를 차례로 누르면 된다. 괘선뿐 아니라 모든 설정을 한꺼번에 지우고 새로 시작하려면 앞서 소개한 \hcrkeys[+]{Ctrl,N}(새 작업)을 쓴다.
 
 테이블 영역에 나타나는 시각적인 괘선 긋기 효과는 단순히 작업을 보조하기 위하여 ``여기에 괘선이 있다''는 정도를 알아보기 위한 목적이다. WysiWyg 프로그램처럼 괘선의 모양이 출력 형태를 보여주기 위한 것이 아니라는 사실을 강조해둔다.
 
@@ -584,7 +593,7 @@ X[c,m] X[c,m] X[c,m] X[c,m] X[c,m] X[c,m]
 \item \hcrkeys[+]{Alt, H}(\uline{h}orizontal) 가로 괘선
 \item \hcrkeys[+]{Alt, Z} 마지막 가로 괘선
 \item \hcrkeys[+]{Alt, V}(\uline{v}ertical) 세로 괘선
-\item \hcrkeys[+]{Shift, Alt, Z} 또는 \hcrkeys[+]{Ctrl, Alt, Z} 마지막 세로 괘선
+\item \hcrkeys[+]{Shift, Alt, Z} 마지막 세로 괘선
 \item 참고로, Mac 앱에서는 \hcrkey{Alt} 자리에 Option({\applesymbolfont{1.5}⌥})이 아니라 Control({\applesymbolfont{1.3}⌃}) 키가 배당되어 있다.
 \end{itemize}
 \item 괘선의 색상, 굵기, 점선 여부, 이중선 여부를 선택한다.
@@ -641,7 +650,7 @@ dashed, dotted는 비슷한 모양으로 테이블 영역에서 보이도록 애
 
 2, 3번열을 선택한 다음 \hcrkeys[+]{Alt, V}를 눌러서 다이얼로그를 띄운 다음 그냥 [OK]를 눌러 닫는다. 그러면 \guielem{Lines} 에디터 영역에
 \begin{verbatim}
-  vline{2,3} = {}
+  vline{2-3} = {}
 \end{verbatim}
 이라는 행이 생기고 세로 선이 \guielem{테이블 영역}에 나타날 것이다. 저 빈 중괄호는 실은 \verb|{solid}|와 동일한 의미이기 때문에 이렇게 된다.
 
@@ -723,7 +732,7 @@ dashed, dotted는 비슷한 모양으로 테이블 영역에서 보이도록 애
   cell{5}{1} = {r=2, c=1}{},
 }
   Value 1 & Value 2 & Value 3 \\
-  $\alpha\beta$ &  & $gamma$ \\
+  $\alpha\beta$ &  & $\gamma$ \\
   1234 &  & a \\
    &  & b \\
   3 & 23.113231 & c \\
@@ -753,7 +762,7 @@ dashed, dotted는 비슷한 모양으로 테이블 영역에서 보이도록 애
 예를 들면 다음과 같은 내용을 가진 \texttt{mytblrpreamble.tex} 파일을 작업 폴더에 만들어두고 표를 \texttt{article} 클래스 문서로 만들면 원하는 대로 컴파일이 가능해질 것이다. 
 
 \begin{exampleonly}
-\usepackage{margin=1in]{geometry}
+\usepackage[margin=1in]{geometry}
 \usepackage{kotex}
 \input{svgnam.def}
 \UseTblrLibrary{siunitx,booktabs}
@@ -768,6 +777,19 @@ dashed, dotted는 비슷한 모양으로 테이블 영역에서 보이도록 애
 
 \href{https://nonametex.imweb.me/?bmode=view&idx=170507725&t=board}{noname의 ktug 임시 피난처} 게시판 글은 standalone tex export 기능과 \texttt{latexmk}의 \verb|-pvc| 옵션을 이용하여 마치 실시간 미리보기를 하듯이 작업할 수 있음을 보이고 있다.
 
+\section{PDF 미리보기}
+
+표를 실제로 컴파일하여 PDF로 확인할 수 있다. 우하단 \guielem{LaTeX 코드 미리보기} 영역 아래쪽의 콤보박스에서 컴파일러(\opt{pdflatex}, \opt{xelatex}, \opt{lualatex})를 고르고 [PDF 미리보기] 버튼을 누르거나 \hcrkeys[+]{Shift, Alt, P}를 누른다. (맥에서는 Option 키를 쓴다.) 고른 컴파일러는 기억해 두었다가 다음 실행에도 사용한다.
+
+\begin{itemize} \oblivoirlist
+\item 표는 \verb|_tblr_prv.tex|이라는 파일로 저장되어 컴파일된다. 저장해 둔 \verb|.tblr| 파일이 있으면 그 파일이 있는 폴더에, 없으면 처음 한 번 미리보기용 폴더를 물어서 그곳에 만든다.
+\item 문서는 \texttt{article} 클래스에 \texttt{kotex}, \texttt{tabularray}, \texttt{xcolor}, \texttt{ninecolors}를 불러오며, 작업 폴더에 \verb|mytblrpreamble.tex|이 있으면 그것도 읽는다.
+\item 컴파일에 성공하면 시스템의 기본 PDF 뷰어로 열린다.
+\item 컴파일에 실패해도 앱이 멈추지 않고 로그에서 추린 오류 요약을 보여준다. [폴더 열기] 버튼으로 남아 있는 \verb|_tblr_prv.tex|과 \verb|_tblr_prv.log|를 직접 확인할 수 있다. 표 안에서 쓴 사용자 정의 매크로나 색상\.폰트 명령이 TeX 배포판에 없는 것이 흔한 원인이다.
+\item 선택한 컴파일러가 PATH에 없으면 경고가 나온다. 이때는 파란색 메뉴의 ``tex 내보내기'' 아래 \opt{preview} 항목(\hcrkeys[+]{Alt, P})으로 \verb|.tex| 파일만 저장하여 직접 컴파일한다.
+\item \verb|_tblr_prv.*| 임시 파일들은 앱을 종료할 때 삭제된다.
+\end{itemize}
+
 \section{csv로 내보내기}
 
 \tblrdoumi 로 작성하는 표 데이터를 Excel이나 스프레드시트로 보내는 방법으로 복사하여 붙여넣기가 가능함을 앞서 보였다.
@@ -776,7 +798,7 @@ dashed, dotted는 비슷한 모양으로 테이블 영역에서 보이도록 애
 
 \begin{verbatim}
 Value 1,Value 2,Value 3
-$\alpha\beta$,,$gamma$
+$\alpha\beta$,,$\gamma$
 1234,,a
 ,,b
 3,23.113231,c
@@ -816,27 +838,52 @@ A & B \\ \hline
 이것이 왜 필요했는가 하면 \pkg{tabularray}의 \pkg{booktabs} 라이브러리 때문이었다.
 즉 마지막 \verb|\\| 이후에 \verb|\bottomrule|을 넣고 싶을 때를 위한 것.
 
+\section{새 작업}
+
+\hcrkeys[+]{Ctrl,N}은 지금 하던 작업을 버리고 2$\times$3의 빈 표로 돌아간다. 표의 내용과 병합, 열 너비, 괘선과 행\.열\.셀 설정, colspec 관련 입력, 하단의 옵션이 모두 초기화되고 현재 열려 있던 파일과의 연결도 끊어진다.
+저장 여부를 묻지 않으므로 남겨 두어야 할 작업이라면 먼저 저장한다.
+
+\section{템플릿 관리자}
+
+\hcrkey{F9}를 누르면 템플릿 관리자가 열린다. 자주 쓰는 표의 틀을 이름을 붙여 저장해 두었다가 나중에 다시 적용하는 기능이다.
+
+\begin{itemize} \oblivoirlist
+\item 이름을 입력하고 [현재 상태를 템플릿으로 등록]을 누르면 지금의 표 크기와 내용, 셀 병합, 열 너비, 설정 편집기의 내용과 colspec이 템플릿으로 저장된다.
+\item 목록에서 템플릿을 고르고 [템플릿 적용]을 누르면 현재 표가 템플릿의 내용으로 바뀐다. 다른 표 위에 적용해도 된다. 이때 현재 열려 있는 파일의 이름은 바뀌지 않는다.
+\item [템플릿 삭제]는 목록에서 고른 템플릿을 지운다.
+\end{itemize}
+
+템플릿에는 표의 내용도 함께 들어가므로 적용하기 전에 현재 표를 저장해 두는 것이 좋다. 설정만 재사용하고 싶다면 템플릿을 적용한 뒤에 표의 내용을 새로 입력하면 된다.
+
+\section{언어 설정}
+
+파란색 메뉴의 ``Language / 언어''에서 한국어와 English 중에서 고른다. 고른 언어는 저장되어 다음 실행에도 유지된다. 모든 화면이 즉시 바뀌지는 않으므로 언어를 바꾼 뒤에는 앱을 다시 시작하여야 완전히 적용된다.
+
 \section{\LaTeX\ 코드 들여오기}
 
 \hcrkey{F2} 단축키에 할당되어 있는 ``LaTeX 코드 불러오기''는 \env{tblr}, \env{longtblr}, \env{talltblr} 코드를 붙여넣기 하여 들여올 수 있다.
 
-그리고 \pkg{tabularx} 패키지의 \env{tabularx} 환경도 (일부) 해석해서 가져온다.
+그리고 \pkg{tabularx} 패키지의 \env{tabularx} 환경과 가장 기본적인 \env{tabular} 환경도 (일부) 해석해서 가져온다.
 
-\env{tabularx} 임포트 기능을 만들면서 가졌던 생각은 표의 알맹이를 가져오는 데 주력하고
+\env{tabularx}와 \env{tabular} 임포트 기능을 만들면서 가졌던 생각은 표의 알맹이를 가져오는 데 주력하고
 장식적\.부수적인 정보는 웬만하면 없애버린다는 것이었다. 이와 관련하여 지적할 것이 있다.
 
 \begin{itemize}\oblivoirlist
 \item 괘선 정보는 모두 제거한다. 가로괘선, 부분괘선, 세로괘선 모두 없앤 상태로 들여온다. 괘선은 \tblrdoumi\ 내부에서 다시 그어야 한다.
 \item 각 셀에 붙어 있는 (때로 엄청난) 부수적 매크로들은 정렬 관련, 폰트 관련 정보를 \cmdprint{\SetCell}로 변환해주려 하지만 복잡한 명령이라서 방법이 없으면 그대로 남겨둔다.
-\item \env{tabularx}의 colspec은 \texttt{manual colspec}으로 보존한다.  \opt{manual} 라디오버튼을 선택하면 원래의 colspec을 편집하거나 적용할 수 있다.
+\item \env{tabularx}와 \env{tabular}의 colspec은 \texttt{manual colspec}으로 보존한다.  \opt{manual} 라디오버튼을 선택하면 원래의 colspec을 편집하거나 적용할 수 있다.
 \item 셀 병합 정보, 즉 \cmdprint{\multicolumn}과 \cmdprint{\multirow}는 가능한 한 해석하여 병합 정보로 활용할 수 있게 하려 했다. 특히 \cmdprint{\multicolumn} 때문에 어긋난 \verb|&| 개수를 채워넣는 데 주의를 기울였다.
+\item \env{tabular}의 colspec에서는 \verb|p{3cm}|와 같은 폭 지정 열이나 \verb|>{\centering\arraybackslash}|와 같은 열 장식을 \verb|Q[...]| 형태로 바꾸어 보존한다. 세로선과 \verb|@{}|, \verb|!{}|, \verb|<{}|는 버린다.
+\item \cmdprint{\rowcolor}와 \cmdprint{\cellcolor}는 Row/Col Format과 Cell Format의 \texttt{bg=} 설정으로 옮긴다. gray 색상 모델(\verb|\cellcolor[gray]{0.9}|)은 \texttt{black!10}과 같은 형태로 바꾸고, rgb 등 그 밖의 색상 모델은 옮기지 않는다.
+\item 줄바꿈 뒤에 붙는 간격 인자(\verb|\\[2pt]|)와 \pkg{booktabs}의 \cmdprint{\cmidrule}, \cmdprint{\addlinespace}는 버린다.
+\item 표 안에 또 다른 \env{tabular}가 들어 있는 중첩된 표와 \env{tabular*}는 가져오지 않는다.
 \end{itemize}
 
 
 \section{명령행 유틸리티}
 
 \texttt{.tblr}이라는 파일 포맷을 정의함으로써 다른 프로그램과의 정보 교환이 수월해졌다.
-다음에 소개하는 두 개의 명령행 유틸리티는 \tblrdoumi\ 기능의 일부를 독립 명령행 앱으로 만든
+다음에 소개하는 세 개의 명령행 유틸리티는 \tblrdoumi\ 기능의 일부를 독립 명령행 앱으로 만든
 것이거나 일부 기능을 확장한 것이다.
 
 \subsection{excel2tblr}
@@ -852,7 +899,7 @@ A & B \\ \hline
 
 \subsection{tabular2tblr}
 
-\tblrdoumi 는 \env{tabularx}를 불러오는 기능을 가지고 있지만 현실적으로 \env{tabularx}보다는 \env{tabular}가 더 많을 것이다. 이 부분은 별도의 명령행 유틸리티로 제작하였다.
+현실적으로는 \env{tabularx}보다 \env{tabular}가 더 많을 것이다. 가장 기본적인 \env{tabular}는 \hcrkey{F2} 들여오기로도 가져올 수 있지만, 여러 개의 \env{tabular}를 한꺼번에 변환하는 경우 등을 위하여 별도의 명령행 유틸리티로도 제작하였다. 입력에 \env{tabular}가 여럿 있으면 \verb|-1|, \verb|-2|와 같이 번호를 붙인 \verb|.tblr| 파일이 각각 만들어진다.
 
 \env{tabular}는 40년 역사의 레거시이다. 수많은 변종과 변형이 있으므로 모든 \env{tabular}를 완벽하게 한방에 변환해주는 그런 것은 존재할 수 없다. 우리가 의도한 것은 단지 표의 내용을 잘 유지하고 \tblrdoumi 에서 추가적인 편집을 하기 쉽도록 바탕을 만드는 것이었다.
 
@@ -864,6 +911,19 @@ A & B \\ \hline
 출력 파일의 디폴트는 \verb|output.tblr|이지만 \verb|-o| 옵션으로 출력 파일 이름을 지정할 수 있다. 명령이 실행된 현재 폴더에 저장한다. 더블클릭하여 수정을 시작한다.
 
 도움말을 보려면 \verb|-h| 옵션을 준다.
+
+\verb|--lines| 옵션을 주면 \cmdprint{\hline}, \cmdprint{\cline}과 colspec의 세로선을 Lines 설정으로 옮겨 주는데 아직은 실험적인 기능이다. \hcrkey{F2} 들여오기는 이 옵션을 쓰지 않은 것처럼 괘선을 가져오지 않는다.
+
+\subsection{tblr2tex}
+
+\verb|.tblr| 파일에 들어 있는 \LaTeX\ 코드만 꺼내 주는 유틸리티이다. 앱을 실행하지 않고 \verb|.tblr| 파일에서 곧바로 \verb|.tex|을 얻을 때 쓴다.
+
+\begin{itemize} \oblivoirlist
+\item \verb|-i|로 \verb|.tblr| 파일을 지정한다. 생략하면 표준 입력에서 읽는다.
+\item \verb|-o|로 저장할 \verb|.tex| 파일을 지정한다. 생략하면 화면에 출력한다.
+\item \verb|-s|를 주면 컴파일 가능한 문서로 감싸고, \verb|-class|로 문서 클래스를 지정한다. 기본은 \texttt{standalone}이다.
+\item \verb|--colspec|을 주면 코드 안의 colspec을 \verb|.tblr|에 저장된 manual colspec 값으로 바꾸어 넣는다.
+\end{itemize}
 
 \section{권장 작업 순서}
 

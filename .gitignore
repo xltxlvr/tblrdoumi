@@ -221,3 +221,8 @@ __marimo__/
 
 # mac DS_Store
 .DS_Store
+
+# tex
+*.log
+*.synctex.gz
+*.synctex
